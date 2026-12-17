@@ -32,16 +32,17 @@ public class BeerServiceJPA implements BeerService {
 		List<Beer> beerList;
 
 		if (StringUtils.hasText(beerName)){
-			beerList = new ArrayList<>();
+			beerList = listBeersByName(beerName);
 		} else {
 			beerList = beerRepository.findAll();
 		}
+
         return beerList.stream()
                 .map(beerMapper::beerToBeerDto)
                 .collect(Collectors.toList());
     }
 
-	public List<Beer> listBeersByName(String beerName) {
+	List<Beer> listBeersByName(String beerName) {
 		return beerRepository.findAllByBeerNameIsLikeIgnoreCase("%" + beerName + "%");
 	}
 
