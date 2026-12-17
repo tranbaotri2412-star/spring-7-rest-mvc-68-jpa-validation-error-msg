@@ -1,6 +1,7 @@
 package guru.springframework.spring7restmvc.controller;
 
 import guru.springframework.spring7restmvc.model.BeerDTO;
+import guru.springframework.spring7restmvc.model.BeerStyle;
 import guru.springframework.spring7restmvc.repositories.BeerRepository;
 import guru.springframework.spring7restmvc.entities.Beer;
 import guru.springframework.spring7restmvc.mappers.BeerMapper;
@@ -8,16 +9,17 @@ import org.junit.jupiter.api.BeforeEach;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.data.jpa.test.autoconfigure.AutoConfigureDataJpa;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.annotation.Rollback;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.ResultMatcher;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
+import org.testcontainers.shaded.org.bouncycastle.util.IPAddress;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.HashMap;
@@ -26,12 +28,14 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.core.Is.is;
+import static org.hamcrest.core.Is.isA;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.hamcrest.Matchers.is;
 
 @SpringBootTest
 class BeerControllerIT {
@@ -58,11 +62,27 @@ class BeerControllerIT {
     }
 
 	@Test
+	void testListBeerByStyle() throws Exception {
+		mockMvc.perform(get(BeerController.BEER_PATH)
+						.queryParam("beerStyle", BeerStyle.IPA.name()))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.size()", is(2413)));
+	}
+
+	@Test
 	void testListBeerByName() throws Exception {
 		mockMvc.perform(get(BeerController.BEER_PATH)
 				.queryParam("beerName", "IPA"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.size()", is(336)));
+	}
+
+	@Test
+	void testFindBeerByName() {
+		List<Beer> beers =
+				beerRepository.findAllByBeerNameIsLikeIgnoreCase("%IPA%");
+
+		System.out.println("Count: " + beers.size());
 	}
 
 	@Test
@@ -77,7 +97,6 @@ class BeerControllerIT {
                         .accept(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(beerMap)))
                 .andExpect(status().isBadRequest());
-
     }
 
     @Test

@@ -42,7 +42,7 @@ public class BeerServiceJPA implements BeerService {
     }
 
 	public List<Beer> listBeersByName(String beerName) {
-		return beerRepository.findAllByBeerNameIsLikeIgnoreCase("%" +  beerName + "%");
+		return beerRepository.findAllByBeerNameIsLikeIgnoreCase("%" + beerName + "%");
 	}
 
     @Override
